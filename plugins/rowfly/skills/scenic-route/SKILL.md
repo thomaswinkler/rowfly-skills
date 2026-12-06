@@ -1,0 +1,139 @@
+---
+name: scenic-route
+description: Build or update your own scenic rowing route for Rowfly from a place name (line on the water, shore, bridges and decks, buildings, skyline, frontage, street lamps, curated landmarks, riverside cards) with the RowflyStudio command line tools, and put it on your iPhone via iCloud Drive. Use when asked to make a new route of your own or to fill in, check, refresh or fix one.
+---
+
+# Your own scenic route: from a place name to your iPhone
+
+The result is one `<id>.json` (a saved route) in Rowfly's Routes folder in iCloud Drive. The iPhone picks it up and lists it under My routes. The tools are the `rowfly-*` commands that come with RowflyStudio. The route rules are in [references/route-rules.md](references/route-rules.md); read them before you start.
+
+## Step 0: check the tools
+
+Run `rowfly-doctor --for scenic-route`. It prints OK, FAIL, WARN and SKIP lines and exits 0 when everything required is ready.
+
+- `command not found` for `rowfly-doctor`: if `rowfly-route` exists, RowflyStudio is older than 1.1; tell the user to run `brew upgrade --cask rowflystudio`. Otherwise tell them to run `brew install --cask thomaswinkler/rowflystudio/rowflystudio` (macOS 15 or later, Apple silicon). Stop.
+- A required FAIL (this includes the iCloud Routes folder: iCloud Drive on, Rowfly's iCloud container present): show the line, say what it asks for, and stop until the user has fixed it.
+- A WARN for Look Around: skip step 10 (riverside cards) and say so in the report. Other WARN lines: mention them, do not block.
+
+## Id and name
+
+Before you build, agree two things with the user and ask them to confirm both:
+
+- **Id**: lowercase letters and digits with single hyphens, e.g. `tokyo-sumida` (`^[a-z0-9]+(-[a-z0-9]+)*$`). It is fixed forever: the file is `<id>.json`, and the phone knows the route by this id. Never rename an id to update a route: a different id is a second route.
+- **Name**: `<City> · <Water>, <start> → <end>`, matching the real ends (e.g. `Tokyo · Sumida River, Asakusa → Tsukishima`). It is the title on the phone.
+
+## New route or update
+
+- **New**: build with `rowfly-route --own <id> ...` (step 2). It writes `build/routes/<id>.json`.
+- **Update** an existing route (more landmarks, a fix, a refresh): always start with `rowfly-route --pull <id>`, which copies the iCloud file to `build/routes/<id>.json`, and edit that file. Never start from an older copy: the phone may have changed the file. `--pull` refuses to overwrite unpublished local edits unless you add `--force`.
+- Same id and same file name is an update: the phone replaces the route and keeps its progress. A different id is a second route.
+
+## The work folder
+
+Work in a folder of the user's choice (ask where). Run every command from that folder (`cd <folder> && ...`), or set `ROWFLY_WORK=<absolute folder>`. The tools write `build/` there: `build/routes/<id>.json` is the route, and the finders' Overpass cache, renders and reports sit beside it. Use absolute paths when a command runs from elsewhere.
+
+`<file>` below is `build/routes/<id>.json`. Edit only that file; never the copy in iCloud Drive (publish puts it there).
+
+## After every change: validate, then publish
+
+After each step that changes the route file (2 to 8, and every fix from steps 9 and 10):
+
+1. `rowfly-route --validate <file>` must say "No errors".
+2. `rowfly-route --publish <file>`. It checks the file (valid, file name = id, id rule, no `scenic` key), copies it to Rowfly's iCloud Routes folder and prints the full path, id, name and what to do on the phone. The publish is the last action of every change, not only of the whole job.
+3. If publish refuses because the phone changed the file since your last pull or publish: `rowfly-route --pull <id>` (add `--force` if it complains about your local edits and you mean to drop them), redo the change, validate, publish. `--publish --force` overwrites the phone's change: use it only when the user says so.
+
+Then give the user the report below.
+
+## Report to the user after each publish
+
+Say:
+
+- the full path of the file and the id;
+- open Rowfly on the iPhone (iCloud Sync on: Settings → Apps → Rowfly) and keep it in front for a few seconds. The phone picks up changes while Rowfly is open and when it comes to the front;
+- what they should see: a new route under My routes, or the changes in the route they already have;
+- the map tile follows the boat by default. To see the curated landmark shots and the scenic director, set Map tile → Cameras → Scenic;
+- if it does not appear: the file name differs from the id, the file has a `scenic` key, or the file does not decode. Publish prevents these, so then check that iCloud Drive syncs on both the Mac and the iPhone. (Developer detail: the phone logs "route drive: took <id>.json (<name>)" when it takes a file and "<id>.json is not a route of the rower's" when it rejects one.)
+
+The route can also be opened and edited in RowflyStudio, which lists the same iCloud folder; saving there keeps the same file. The phone writes its own edits (progress and so on) back into the file, and writes a deleted file again; a route deleted on the phone loses its file. That is why you always pull before an update.
+
+## Tools
+
+| Tool | What it does | Network |
+|---|---|---|
+| `rowfly-route` | All finders and edits (`--help` lists them); `--own`, `--validate`, `--lint`, `--import-line`, `--set-bridge`, `--fit-decks`, `--pull`, `--publish`, `--routes-folder`, `--version` | Overpass, Apple Maps |
+| `rowfly-looks` | Renders stills with Apple's 3D imagery: km stills, bridge stills, flipbooks, building truth, riverside cards, deck fits | Apple Maps and Look Around, GPU |
+| `rowfly-prefill` | Fetches the Overpass queries of `--buildings/--skyline/--frontage/--landmarks` into `build/route-cache`; `--fetch q a.json` runs one query file with backoff | Overpass |
+| `rowfly-waterway-line` | Turns an OSM waterway centre line (a canal, a narrow river) into a smoothed line for `--import-line` | none |
+| `rowfly-landmarks` | Landmark candidates from Wikidata (geosearch + wbgetentities), ranked by Wikipedia editions, height and distance, written as ready entries | www.wikidata.org |
+| `rowfly-region-data` | Official buildings, water and lamps written into the finders' Overpass answers; OSM stays the fallback (skill `rowfly:region-data`) | per region |
+| `rowfly-bridge-clearance` | Deck heights from surveyed clearances (official layers, OpenSeaMap) | Overpass, per region |
+| `rowfly-bridge-spans` | Piers and spans under each deck, where the line is, `--fix` | Overpass |
+| `rowfly-boat-path` | Follows the boat through every TV frame and blames the building that hides it or carries it on a roof | none |
+| `rowfly-route --lint` | The route rules as numbers: banks, middle, turns, deck ends, doubled bridges, landmarks, parts | none |
+| `rowfly-doctor` | Checks the tools, the network and the iCloud Routes folder | |
+
+The Python tools run by name (no `python3` prefix). Run one heavy job at a time (finders, `rowfly-looks`, `--fit-decks`, `rowfly-boat-path`), in the foreground.
+
+Agents of this plugin: `route-looker` (looks at stills with no prior opinion), `region-de`, `region-uk`, `region-fr`, `region-nl`, `region-ch`, `region-us`, `region-au`, `region-jp` (official data per country). The whole job as a workflow (build, four independent reviews, a skeptic per finding, fix): [workflow/scenic-route.js](workflow/scenic-route.js). Offer it for a new route or a full review; run it only when the user asks for it (the Workflow tool, `scriptPath` = this skill's `workflow/scenic-route.js`, args `{id, name, request?, region?}`).
+
+## Steps
+
+1. **Pick the ends.** Use places on the water, more than 150 m from any bridge deck. Get the waterway from Overpass with curl:
+   `curl -s -A "rowfly-skill/1.0" --data-urlencode 'data=[out:json];way["waterway"]["name"="<Name>"](<s,w,n,e>);out geom;' https://overpass-api.de/api/interpreter > answer.json`
+   Check it for locks: a rowing route has none.
+   When the named goal is off the water (e.g. "to a park"), end where the water comes closest to it, and say so in the notes.
+
+2. **Build the line.**
+   - Rivers: `rowfly-route --own <id> --title "<City> · <Water>, <start> → <end>" --note "..." --no-ai --kind river --water "<Name>" --start LAT,LON --end LAT,LON "<Name>"`. It writes `build/routes/<id>.json` (id exactly `<id>`, no `scenic` key) and prints it. It refuses an id that breaks the id rule.
+   - Canals: the builder follows `waterway=river` only, so it says "no river ... in the area". Instead:
+     1. `rowfly-waterway-line answer.json START END build/<id>-line.geojson`. Keep the hardest turn under about 37 degrees over 60 m.
+     2. Write a minimal saved route by hand to `build/routes/<id>.json` ([references/savedroute-format.md](references/savedroute-format.md) has the file: `id` = `<id>`, no `scenic` key).
+     3. `rowfly-route --import-line <file> build/<id>-line.geojson`.
+   - Wide water: draw the line 80 to 150 m off the bank with the sights (route-rules.md).
+
+3. **Bridges.** (Deck heights: step 8; details in [references/bridges-decks.md](references/bridges-decks.md).)
+   1. `--bridges` reads a bare wire only: copy the route's `wire` object to `build/map-preview/<id>.json`, run `rowfly-route --bridges <id>`, and copy the bridge keys back into `<file>`.
+   2. Outlines: `rowfly-route --print-bridge-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --bridge-types <file> --overpass a.json`.
+
+4. **Shore.** `rowfly-route --print-shore-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --shore <file> --overpass a.json`. It must say "route inside 100.0 %".
+
+5. **Buildings, skyline, frontage.** Official data first: `rowfly-prefill <file>`, then `rowfly-region-data <file>` (skill `rowfly:region-data`; its steps also cover official water, lamps and clearances), then `rowfly-route --buildings <file>`, `--skyline <file>` and `--frontage <file>`.
+   - If `rowfly-route` logs "no connection within 8 s" or a TLS error: run `rowfly-prefill <file>` first; the finders then log "Overpass: cached ...".
+   - `--frontage` also takes `--overpass build/route-cache/overpass-<key>.json`.
+   - Put the attribution lines the data tools print into the route's `notes`.
+
+6. **Street lamps.** `rowfly-route --print-lamp-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --street-lamps <file> --overpass a.json`.
+
+7. **Curate the landmarks** (6 to 19 per route). The automatic `--landmarks` list is mostly Stolpersteine and bridges and misses untagged sights. Start from `rowfly-landmarks <file> --lang <local language> --out build/<id>-landmarks.json`, which asks Wikidata directly; drop towns, stations and sports grounds it still lets through.
+   - Keep the sights you can see from the water, within 400 m of the line (towers of 150 m and more: 1.6 km).
+   - Each entry needs a `height`, or a `what` that has a default height (route-rules.md). Heights: Wikidata P2048, else the OSM `height` (or `building:levels` x 3.2) of the building at the spot, or a chimney's or tower's `height`.
+   - Entry fields and the id rule: savedroute-format.md. Set `landmarksCurated: true`, and put the curated list in the file's `landmarks`.
+   - Then run `rowfly-route --import-line <file> <same geojson>` again. That sets every `at` and `off` with the app's own maths: never compute them yourself.
+
+8. **Decks.** (Details: bridges-decks.md.)
+   1. Surveyed clearances first: `rowfly-bridge-clearance <file> --print-query > q`, fetch it, `--overpass a.json`, and run the `--set-bridge ... ,survey` line it prints.
+   2. Then `rowfly-route --fit-decks <file>` for the rest (it keeps typed and surveyed heights). It runs long: let it finish.
+   3. `bridgeOpen` true for every bridge with water under it: `rowfly-route --set-bridge <file> --decks "N=H,open;..."`.
+   4. Two bridges a few metres apart with the same outline length are one structure counted twice: check the satellite before you keep both.
+   5. Piers and spans, bridge stills (150 m before each bridge, judged by the `route-looker` agent), and the fix that moves a crossing into the middle of a span: bridges-decks.md. Then `rowfly-route --import-line <file> build/<id>-spans.geojson` and rerun steps 5 and 9.
+
+9. **Check.**
+   1. `rowfly-route --validate <file>`, then `rowfly-route --lint <file>`: fix each warning or say why it stays (wide water keeps the line near the sights). Validate and publish after each fix.
+   2. Look at it on stills: `rowfly-looks --at <km list> <file>`, or hand the file to the `route-looker` agent, which has not seen your work. RowflyStudio can open the same route on a map.
+   3. **Buildings and the boat** ([references/buildings-boat-check.md](references/buildings-boat-check.md)): the flipbook in pieces of at most 2 km (`rowfly-looks ... --flipbook`), `rowfly-looks ... --building-truth <flipbook dir> <file>`, then `rowfly-boat-path <flipbook dir> <file> --truth build/map-looks/<id>/building-truth`. Fix each building it blames: the height to Apple's, or drop a footprint on the water; validate and publish. Rerun steps 3 and 4 after a change: the indices move when a building is removed. "Hidden by mask" is no route-data defect: list its frames in the report.
+
+10. **Riverside cards** ([references/riverside-cards.md](references/riverside-cards.md); skip when the doctor warned about Look Around). `rowfly-looks --views cards <file>` asks Apple's Look Around for each spot in the gaps between the landmarks and writes sheets, `cards.tsv` and `phone.txt` (what the phone makes on its own). For every gap where the phone makes no card, hand the sheets to the `route-looker` agent: it keeps the best spot. `--views-keep` writes the picks into a viewpoints file; the reference says what that file does and does not do in the installed app.
+
+## Done
+
+The route is done when all of these hold:
+
+- `rowfly-route --validate <file>` says "No errors";
+- every `--lint` warning is fixed or explained;
+- the last `rowfly-route --publish <file>` succeeded.
+
+Mark the route NOT verified until the user has seen it on the phone.
+
+## Final report
+
+Say what you built (km, bridges, landmarks), the lint result (warnings that stay and why), what the boat check found and fixed, which steps you skipped and why (Look Around, no 3D model at a bridge, no official data for the region), the data sources and attribution lines in the notes, and what you could not verify (the route is not verified until the user has seen it on the phone; the TV was not run).

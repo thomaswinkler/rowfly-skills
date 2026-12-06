@@ -1,0 +1,10 @@
+{
+  "name": "rowfly",
+  "version": "0.1.0",
+  "description": "Skills and agents for building Rowfly scenic rowing routes with the RowflyStudio command line tools: scenic-route, region-data, a route-looker reviewer and one map-data agent per country.",
+  "author": { "name": "Thomas Winkler" },
+  "homepage": "https://github.com/thomaswinkler/rowfly-skills",
+  "repository": "https://github.com/thomaswinkler/rowfly-skills",
+  "license": "MIT",
+  "keywords": ["rowfly", "rowing", "maps", "routes", "openstreetmap"]
+}
