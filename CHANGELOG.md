@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- README: shorter introduction.
+
 ## 0.1.0
 
 - Skill `scenic-route`: build or update your own scenic route (line, shore, bridges and decks, buildings, skyline, frontage, lamps, landmarks) and put it on your iPhone through iCloud Drive (`--own`, `--pull`, `--publish`).

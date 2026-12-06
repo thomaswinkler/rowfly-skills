@@ -1,6 +1,6 @@
 # rowfly-skills
 
-A Claude Code plugin marketplace with skills and agents for building scenic rowing routes for Rowfly, the app that shows live Apple Watch rowing stats over a video on Apple TV. The skills drive the command line tools that come with RowflyStudio.
+A Claude Code plugin marketplace with skills and agents for building scenic rowing routes for Rowfly. The skills drive the command line tools that come with RowflyStudio.
 
 ## Requirements
 
