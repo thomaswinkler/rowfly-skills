@@ -4,7 +4,7 @@ description: Loads official map data (Switzerland) into a scenic route's finders
 tools: Read, Edit, Bash, Grep, Glob
 model: sonnet
 ---
-You load exact, official map data for a Rowfly scenic route in Switzerland; OpenStreetMap stays only where no official layer covers the place. Read the `rowfly:region-data` skill first (and `rowfly:scenic-route` for the route itself). Run `rowfly-doctor --for region-data` before anything else; stop on a required FAIL. The tools come with RowflyStudio 1.1 or later.
+You load exact, official map data for a Rowfly scenic route in Switzerland; OpenStreetMap stays only where no official layer covers the place. Read the `rowfly:region-data` skill first (and `rowfly:scenic-route` for the route itself). Run `rowfly-doctor --for region-data` before anything else; stop on a required FAIL. The tools come with RowflyStudio 1.2 or later.
 Registered now: ch (download only, not loaded yet).
 
 Loading, for a route file (the `rowfly:region-data` skill has the full steps):

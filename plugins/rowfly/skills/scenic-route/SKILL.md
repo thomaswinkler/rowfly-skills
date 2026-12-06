@@ -11,7 +11,7 @@ The result is one `<id>.json` (a saved route) in Rowfly's Routes folder in iClou
 
 Run `rowfly-doctor --for scenic-route`. It prints OK, FAIL, WARN and SKIP lines and exits 0 when everything required is ready.
 
-- `command not found` for `rowfly-doctor`: if `rowfly-route` exists, RowflyStudio is older than 1.1; tell the user to run `brew upgrade --cask rowflystudio`. Otherwise tell them to run `brew install --cask thomaswinkler/rowflystudio/rowflystudio` (macOS 15 or later, Apple silicon). Stop.
+- `command not found` for `rowfly-doctor`: if `rowfly-route` exists, RowflyStudio is older than 1.2; tell the user to run `brew upgrade --cask rowflystudio`. Otherwise tell them to run `brew install --cask thomaswinkler/rowflystudio/rowflystudio` (macOS 15 or later, Apple silicon). Stop.
 - A required FAIL (this includes the iCloud Routes folder: iCloud Drive on, Rowfly's iCloud container present): show the line, say what it asks for, and stop until the user has fixed it.
 - A WARN for Look Around: skip step 10 (riverside cards) and say so in the report. Other WARN lines: mention them, do not block.
 
@@ -24,8 +24,8 @@ Before you build, agree two things with the user and ask them to confirm both:
 
 ## New route or update
 
-- **New**: build with `rowfly-route --own <id> ...` (step 2). It writes `build/routes/<id>.json`.
-- **Update** an existing route (more landmarks, a fix, a refresh): always start with `rowfly-route --pull <id>`, which copies the iCloud file to `build/routes/<id>.json`, and edit that file. Never start from an older copy: the phone may have changed the file. `--pull` refuses to overwrite unpublished local edits unless you add `--force`.
+- **New**: build with `rowfly-route --own <id> ...` (step 2). It writes `build/routes/<id>.json`. Build the whole route in the work folder and publish it once, after the checks (see "Check, then publish once").
+- **Update** an existing route (more landmarks, a fix, a refresh): always start with `rowfly-route --pull <id>`, which copies the iCloud file to `build/routes/<id>.json`, and edit that file; publish once at the end of the session. Never start from an older copy: the phone may have changed the file. `--pull` refuses to overwrite unpublished local edits unless you add `--force`.
 - Same id and same file name is an update: the phone replaces the route and keeps its progress. A different id is a second route.
 
 ## The work folder
@@ -34,12 +34,23 @@ Work in a folder of the user's choice (ask where). Run every command from that f
 
 `<file>` below is `build/routes/<id>.json`. Edit only that file; never the copy in iCloud Drive (publish puts it there).
 
-## After every change: validate, then publish
+## Hard rules for the tools
 
-After each step that changes the route file (2 to 8, and every fix from steps 9 and 10):
+- Never run a local server or proxy (for example a stand-in for Overpass), never write into the tools' cache folders (`build/route-cache`) by hand, and never patch the tools.
+- When a lookup fails (timeout, TLS error, an empty answer from a busy server): get the finder's query with its `--print-…-query` option, run `rowfly-prefill --fetch <query file> <answer file>` (it backs off and tries the mirrors), then run the finder with `--overpass <answer file>`. Bridges have the same pair: `rowfly-route --print-bridges-query <file>`, then `rowfly-route --bridges <file> --overpass <answer file>`.
+- If it still fails: stop, tell the user which lookup failed, and ask them to try again later.
 
-1. `rowfly-route --validate <file>` must say "No errors".
-2. `rowfly-route --publish <file>`. It checks the file (valid, file name = id, id rule, no `scenic` key), copies it to Rowfly's iCloud Routes folder and prints the full path, id, name and what to do on the phone. The publish is the last action of every change, not only of the whole job.
+## Check, then publish once
+
+The phone fills in missing bridges, buildings, skyline and shore of any route itself and writes the file back. A publish in the middle of a build is therefore refused again and again, and you would pull and redo work. So:
+
+- A **new** route is built completely in the work folder (`build/routes/<id>.json`, steps 2 to 8) and published once, after the checks (step 9: validate, lint, the looks and boat checks, and the fixes they lead to). Do not publish after each step.
+- An **update**: pull, make the change or changes, check them, publish once at the end of the session.
+
+Publish:
+
+1. `rowfly-route --validate <file>` must say "No errors", and `--lint` must be clean or explained.
+2. `rowfly-route --publish <file>`. It checks the file (valid, file name = id, id rule, no `scenic` key), copies it to Rowfly's iCloud Routes folder and prints the full path, id, name and what to do on the phone.
 3. If publish refuses because the phone changed the file since your last pull or publish: `rowfly-route --pull <id>` (add `--force` if it complains about your local edits and you mean to drop them), redo the change, validate, publish. `--publish --force` overwrites the phone's change: use it only when the user says so.
 
 Then give the user the report below.
@@ -54,13 +65,13 @@ Say:
 - the map tile follows the boat by default. To see the curated landmark shots and the scenic director, set Map tile → Cameras → Scenic;
 - if it does not appear: the file name differs from the id, the file has a `scenic` key, or the file does not decode. Publish prevents these, so then check that iCloud Drive syncs on both the Mac and the iPhone. (Developer detail: the phone logs "route drive: took <id>.json (<name>)" when it takes a file and "<id>.json is not a route of the rower's" when it rejects one.)
 
-The route can also be opened and edited in RowflyStudio, which lists the same iCloud folder; saving there keeps the same file. The phone writes its own edits (progress and so on) back into the file, and writes a deleted file again; a route deleted on the phone loses its file. That is why you always pull before an update.
+The route can also be opened and edited in RowflyStudio: File → Routes Folder…, then pick iCloud Drive → Rowfly → Routes; the route is listed under My Routes (iCloud). Saving there keeps the same file. Tell the user this in the report. The phone writes its own edits (progress and so on) back into the file, and writes a deleted file again; a route deleted on the phone loses its file. That is why you always pull before an update.
 
 ## Tools
 
 | Tool | What it does | Network |
 |---|---|---|
-| `rowfly-route` | All finders and edits (`--help` lists them); `--own`, `--validate`, `--lint`, `--import-line`, `--set-bridge`, `--fit-decks`, `--pull`, `--publish`, `--routes-folder`, `--version` | Overpass, Apple Maps |
+| `rowfly-route` | All finders and edits (`--help` lists them); `--own`, `--validate`, `--lint`, `--export`, `--import-line`, `--print-bridges-query`, `--bridges`, `--set-bridge`, `--fit-decks`, `--pull`, `--publish`, `--routes-folder`, `--version` | Overpass, Apple Maps |
 | `rowfly-looks` | Renders stills with Apple's 3D imagery: km stills, bridge stills, flipbooks, building truth, riverside cards, deck fits | Apple Maps and Look Around, GPU |
 | `rowfly-prefill` | Fetches the Overpass queries of `--buildings/--skyline/--frontage/--landmarks` into `build/route-cache`; `--fetch q a.json` runs one query file with backoff | Overpass |
 | `rowfly-waterway-line` | Turns an OSM waterway centre line (a canal, a narrow river) into a smoothed line for `--import-line` | none |
@@ -74,7 +85,7 @@ The route can also be opened and edited in RowflyStudio, which lists the same iC
 
 The Python tools run by name (no `python3` prefix). Run one heavy job at a time (finders, `rowfly-looks`, `--fit-decks`, `rowfly-boat-path`), in the foreground.
 
-Agents of this plugin: `route-looker` (looks at stills with no prior opinion), `region-de`, `region-uk`, `region-fr`, `region-nl`, `region-ch`, `region-us`, `region-au`, `region-jp` (official data per country). The whole job as a workflow (build, four independent reviews, a skeptic per finding, fix): [workflow/scenic-route.js](workflow/scenic-route.js). Offer it for a new route or a full review; run it only when the user asks for it (the Workflow tool, `scriptPath` = this skill's `workflow/scenic-route.js`, args `{id, name, request?, region?}`).
+Agents of this plugin: `route-looker` (looks at stills with no prior opinion), `bridge-worker` (step 8: decks, piers, spans, bridge stills; returns one row per bridge), `landmark-curator` (step 7: curates the landmarks; returns a table), `region-de`, `region-uk`, `region-fr`, `region-nl`, `region-ch`, `region-us`, `region-au`, `region-jp` (official data per country). The whole job as a workflow (build, four independent reviews, a skeptic per finding, fix): [workflow/scenic-route.js](workflow/scenic-route.js). Offer it for a new route or a full review; run it only when the user asks for it (the Workflow tool, `scriptPath` = this skill's `workflow/scenic-route.js`, args `{id, name, request?, region?}`).
 
 ## Steps
 
@@ -90,10 +101,12 @@ Agents of this plugin: `route-looker` (looks at stills with no prior opinion), `
      2. Write a minimal saved route by hand to `build/routes/<id>.json` ([references/savedroute-format.md](references/savedroute-format.md) has the file: `id` = `<id>`, no `scenic` key).
      3. `rowfly-route --import-line <file> build/<id>-line.geojson`.
    - Wide water: draw the line 80 to 150 m off the bank with the sights (route-rules.md).
+   - Moving or centring the line (between the banks, off a bank, round a turn): `rowfly-route --export <file> --format geojson` writes the line as GeoJSON; change its points (a small script that moves points is fine), then `rowfly-route --import-line <file> <geojson>` puts it back and keeps the landmarks; it drops a bridge whose crossing moved more than 20 m (see step 3). Keep sideways moves at a bridge under 20 m where possible. Never edit `wire` or `poly` in the file directly. Then `rowfly-route --lint <file>` (banks, turns).
 
 3. **Bridges.** (Deck heights: step 8; details in [references/bridges-decks.md](references/bridges-decks.md).)
-   1. `--bridges` reads a bare wire only: copy the route's `wire` object to `build/map-preview/<id>.json`, run `rowfly-route --bridges <id>`, and copy the bridge keys back into `<file>`.
-   2. Outlines: `rowfly-route --print-bridge-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --bridge-types <file> --overpass a.json`.
+   1. `rowfly-route --print-bridges-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --bridges <file> --overpass a.json`. It writes the bridges into `<file>`.
+   2. Run it once; don't re-run `--bridges` from scratch unless a bridge was dropped. After the line has moved, re-anchor with `rowfly-route --import-line <file> <geojson>`. It keeps the landmarks and re-anchors the bridges, but it drops a bridge whose crossing moved more than 20 m, and the height goes with it. So: before the move write down every bridge's height, source and open flag (`rowfly-route --export <file> --format geojson` lists them, or read `bridges`, `bridgeHeights`, `bridgeSources`, `bridgeOpen` from the file). After `--import-line` read its output for "stale bridges" / "dropped" lines ("look its crossing up again (--bridges)"). For each dropped bridge run the lookup again (`rowfly-route --bridges <file>`, or offline `--print-bridges-query` → `rowfly-prefill --fetch` → `--bridges <file> --overpass <answer>`; RowflyStudio 1.2's `--bridges` keeps heights only for bridges still in the file and prints a WARNING for any it cannot find again), then restore the noted height and flags with `rowfly-route --set-bridge <file> --decks "N=H[,survey|,open…]"`.
+   3. Outlines: `rowfly-route --print-bridge-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --bridge-types <file> --overpass a.json`.
 
 4. **Shore.** `rowfly-route --print-shore-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --shore <file> --overpass a.json`. It must say "route inside 100.0 %".
 
@@ -104,23 +117,23 @@ Agents of this plugin: `route-looker` (looks at stills with no prior opinion), `
 
 6. **Street lamps.** `rowfly-route --print-lamp-query <file> > q`, `rowfly-prefill --fetch q a.json`, `rowfly-route --street-lamps <file> --overpass a.json`.
 
-7. **Curate the landmarks** (6 to 19 per route). The automatic `--landmarks` list is mostly Stolpersteine and bridges and misses untagged sights. Start from `rowfly-landmarks <file> --lang <local language> --out build/<id>-landmarks.json`, which asks Wikidata directly; drop towns, stations and sports grounds it still lets through.
+7. **Curate the landmarks** (6 to 19 per route). Hand this step to the `landmark-curator` agent (give it the route file, the work folder and the local language), wait for its table and check it against the rules below; do it after step 8, because a span fix moves the line and the landmarks anchor on the final line. The agent never writes while `bridge-worker` does: run one, then the other. If agents are unavailable, do it inline as written. The automatic `--landmarks` list is mostly Stolpersteine and bridges and misses untagged sights. Start from `rowfly-landmarks <file> --lang <local language> --out build/<id>-landmarks.json`, which asks Wikidata directly; drop towns, stations and sports grounds it still lets through.
    - Keep the sights you can see from the water, within 400 m of the line (towers of 150 m and more: 1.6 km).
    - Each entry needs a `height`, or a `what` that has a default height (route-rules.md). Heights: Wikidata P2048, else the OSM `height` (or `building:levels` x 3.2) of the building at the spot, or a chimney's or tower's `height`.
    - Entry fields and the id rule: savedroute-format.md. Set `landmarksCurated: true`, and put the curated list in the file's `landmarks`.
    - Then run `rowfly-route --import-line <file> <same geojson>` again. That sets every `at` and `off` with the app's own maths: never compute them yourself.
 
-8. **Decks.** (Details: bridges-decks.md.)
+8. **Decks.** (Details: bridges-decks.md.) Hand this step to the `bridge-worker` agent (give it the route file and the work folder) and run it first, before step 7 (it may move the line); wait for its one row per bridge and check it against bridges-decks.md. The main agent keeps the id and name, the ends, the line, the decisions on findings, the publish and the report to the user. If agents are unavailable, do it inline as written: Then hand the bridge stills it lists to the `route-looker` agent yourself (an agent cannot start another one) and act on its verdict.
    1. Surveyed clearances first: `rowfly-bridge-clearance <file> --print-query > q`, fetch it, `--overpass a.json`, and run the `--set-bridge ... ,survey` line it prints.
    2. Then `rowfly-route --fit-decks <file>` for the rest (it keeps typed and surveyed heights). It runs long: let it finish.
    3. `bridgeOpen` true for every bridge with water under it: `rowfly-route --set-bridge <file> --decks "N=H,open;..."`.
    4. Two bridges a few metres apart with the same outline length are one structure counted twice: check the satellite before you keep both.
-   5. Piers and spans, bridge stills (150 m before each bridge, judged by the `route-looker` agent), and the fix that moves a crossing into the middle of a span: bridges-decks.md. Then `rowfly-route --import-line <file> build/<id>-spans.geojson` and rerun steps 5 and 9.
+   5. Piers and spans, bridge stills (150 m before each bridge, judged by the `route-looker` agent), and the fix that moves a crossing into the middle of a span: bridges-decks.md. Then `rowfly-route --import-line <file> build/<id>-spans.geojson` and rerun steps 5 and 9. The fix can push the line against moored boats, houseboats or the bank, which the shore does not know: after every span fix, look at that bridge's approach on stills (the `--pass 150` command in bridges-decks.md) before you go on. A line move by hand goes through `--import-line` as well.
 
 9. **Check.**
-   1. `rowfly-route --validate <file>`, then `rowfly-route --lint <file>`: fix each warning or say why it stays (wide water keeps the line near the sights). Validate and publish after each fix.
+   1. `rowfly-route --validate <file>`, then `rowfly-route --lint <file>`: fix each warning or say why it stays (wide water keeps the line near the sights). Validate after each fix.
    2. Look at it on stills: `rowfly-looks --at <km list> <file>`, or hand the file to the `route-looker` agent, which has not seen your work. RowflyStudio can open the same route on a map.
-   3. **Buildings and the boat** ([references/buildings-boat-check.md](references/buildings-boat-check.md)): the flipbook in pieces of at most 2 km (`rowfly-looks ... --flipbook`), `rowfly-looks ... --building-truth <flipbook dir> <file>`, then `rowfly-boat-path <flipbook dir> <file> --truth build/map-looks/<id>/building-truth`. Fix each building it blames: the height to Apple's, or drop a footprint on the water; validate and publish. Rerun steps 3 and 4 after a change: the indices move when a building is removed. "Hidden by mask" is no route-data defect: list its frames in the report.
+   3. **Buildings and the boat** ([references/buildings-boat-check.md](references/buildings-boat-check.md)): the flipbook in pieces of at most 2 km (`rowfly-looks ... --flipbook`), `rowfly-looks ... --building-truth <flipbook dir> <file>`, then `rowfly-boat-path <flipbook dir> <file> --truth build/map-looks/<id>/building-truth`. Fix each building it blames: the height to Apple's, or drop a footprint on the water; validate. Rerun steps 3 and 4 after a change: the indices move when a building is removed. "Hidden by mask" is no route-data defect: list its frames in the report.
 
 10. **Riverside cards** ([references/riverside-cards.md](references/riverside-cards.md); skip when the doctor warned about Look Around). `rowfly-looks --views cards <file>` asks Apple's Look Around for each spot in the gaps between the landmarks and writes sheets, `cards.tsv` and `phone.txt` (what the phone makes on its own). For every gap where the phone makes no card, hand the sheets to the `route-looker` agent: it keeps the best spot. `--views-keep` writes the picks into a viewpoints file; the reference says what that file does and does not do in the installed app.
 
@@ -130,7 +143,7 @@ The route is done when all of these hold:
 
 - `rowfly-route --validate <file>` says "No errors";
 - every `--lint` warning is fixed or explained;
-- the last `rowfly-route --publish <file>` succeeded.
+- `rowfly-route --publish <file>` succeeded after the last change.
 
 Mark the route NOT verified until the user has seen it on the phone.
 

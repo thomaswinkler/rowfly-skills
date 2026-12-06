@@ -1,12 +1,13 @@
 export const meta = {
   name: 'scenic-route',
-  description: 'Build or update your own scenic route, publish it to the iPhone, review it in four independent lenses, verify each finding, fix the confirmed ones',
+  description: 'Build or update your own scenic route, build it, review it in four independent lenses, verify each finding, fix the confirmed ones, publish it to the iPhone once at the end',
   whenToUse: 'A new route of your own, or a quality pass over an existing one (args: {id, name, request?, region?})',
   phases: [
-    { title: 'Build', detail: 'one agent follows the rowfly:scenic-route skill with --own and publishes (skipped for review only)' },
+    { title: 'Build', detail: 'one agent follows the rowfly:scenic-route skill with --own, checks it but does not publish (skipped for review only)' },
     { title: 'Review', detail: 'line and shore, bridges, landmarks, stills and the boat against buildings: each blind to the others' },
     { title: 'Verify', detail: 'one skeptic per finding tries to refute it' },
-    { title: 'Fix', detail: 'one agent applies the confirmed findings, then lint, validate and publish' },
+    { title: 'Fix', detail: 'one agent applies the confirmed findings, then lint and validate; it does not publish' },
+    { title: 'Publish', detail: 'one agent validates and publishes once (new route or after fixes); review only without fixes publishes nothing' },
   ],
 }
 
@@ -47,7 +48,7 @@ const VERDICT = {
   required: ['refuted', 'reason'],
 }
 
-const RULES = `Rules: use the rowfly-* tools (rowfly-route, rowfly-looks, rowfly-prefill, rowfly-region-data, rowfly-bridge-clearance, rowfly-bridge-spans, rowfly-landmarks, rowfly-waterway-line, rowfly-boat-path) as one plain command from the work folder; never run two heavy runs at once; fetch Overpass answers with rowfly-prefill --fetch; never curl -k. Run \`rowfly-doctor --for scenic-route\` first and stop on a required FAIL. After every change to the route file: rowfly-route --validate, then rowfly-route --publish ${route}; if publish says the phone changed the file, rowfly-route --pull ${id}, redo the change, publish. Never edit the copy in iCloud Drive.`
+const RULES = `Rules: use the rowfly-* tools (rowfly-route, rowfly-looks, rowfly-prefill, rowfly-region-data, rowfly-bridge-clearance, rowfly-bridge-spans, rowfly-landmarks, rowfly-waterway-line, rowfly-boat-path) as one plain command from the work folder; never run two heavy runs at once; fetch Overpass answers with rowfly-prefill --fetch; never curl -k. Run \`rowfly-doctor --for scenic-route\` first and stop on a required FAIL. Never publish unless this task says so: the route is published once, by the Publish step at the end of the workflow (the phone fills in missing bridges, buildings, skyline and shore itself and writes the file back, so a publish in the middle is refused). After a change to the route file run rowfly-route --validate. Never edit the copy in iCloud Drive. Never run a local server or proxy, never write into build/route-cache by hand, never patch the tools; when a lookup fails use the finder's --print-…-query, rowfly-prefill --fetch <query> <answer> and the finder with --overpass <answer> (bridges: rowfly-route --print-bridges-query, then --bridges <file> --overpass <answer>); if that fails too, stop and report it. After a line move use rowfly-route --export <file> --format geojson and --import-line, never re-run --bridges from scratch unless a bridge was dropped: before a line move note every bridge's height, source and open flag; --import-line drops a bridge whose crossing moved more than 20 m and prints a "stale bridges … dropped" line, so read its output, look each dropped bridge up again (rowfly-route --bridges <file>, or --print-bridges-query, rowfly-prefill --fetch, --bridges <file> --overpass <answer>) and restore height and flags with rowfly-route --set-bridge <file> --decks "N=H[,survey|,open…]"; keep sideways moves at a bridge under 20 m; never edit wire/poly directly; after every rowfly-bridge-spans --fix look at that bridge's approach on stills.`
 
 if (args.request) {
   phase('Build')
@@ -55,8 +56,8 @@ if (args.request) {
     `Build the scenic route: ${args.request}. Id: ${id}, name: "${args.name}" (build with rowfly-route --own ${id} --title "${args.name}"; ` +
     `if the route already exists in iCloud, start with rowfly-route --pull ${id} instead). Target file: ${route}. Follow the rowfly:scenic-route skill step by step, ` +
     `and the rowfly:region-data skill for official data${args.region ? ` (region ${args.region})` : ''}: official buildings, water, lamps and ` +
-    `clearances first, OpenStreetMap only where no official layer covers the place. Landmarks from rowfly-landmarks. ` +
-    `End with rowfly-route --validate, rowfly-route --lint and rowfly-route --publish ${route} and return their output (with the published path) plus what you could not do. ${RULES}`,
+    `clearances first, OpenStreetMap only where no official layer covers the place. Hand the bridge and deck step (skill step 8) to the bridge-worker agent first, then the landmark step (step 7) to the landmark-curator agent, one after the other, and check their tables. ` +
+    `Build the whole route in ${route} and do not publish it. End with rowfly-route --validate and rowfly-route --lint and return their output plus what you could not do. ${RULES}`,
     { label: 'build', phase: 'Build' })
   log(`Build: ${String(built).slice(0, 300)}`)
 }
@@ -105,11 +106,24 @@ let fixed = null
 if (confirmed.length && args.fix !== false) {
   phase('Fix')
   fixed = await agent(
-    `Start with rowfly-route --pull ${id} (the phone may have changed the file; add --force only if the pull refuses over local edits you mean to drop). Apply these confirmed findings to ${route}, one at a time with the tools (rowfly-route --set-bridge, --import-line, finders; never ` +
-    `re-dump the JSON by hand: the tools compare the file's bytes; a building's h has no tool: change only that value in place in the file text), then run rowfly-route --validate and --lint, then rowfly-route --publish ${route}, and return their ` +
-    `output (with the published path and id) and which findings you applied or skipped and why:\n` +
+    (args.request ? `The route ${route} was just built here and is not published yet: do not pull. ` : `Start with rowfly-route --pull ${id} (the phone may have changed the file; add --force only if the pull refuses over local edits you mean to drop). `) +
+    `Apply these confirmed findings to ${route}, one at a time with the tools (rowfly-route --set-bridge, --import-line, finders; never ` +
+    `re-dump the JSON by hand: the tools compare the file's bytes; a building's h has no tool: change only that value in place in the file text), then run rowfly-route --validate and --lint (do not publish: the workflow publishes once afterwards), and return their ` +
+    `output and which findings you applied or skipped and why:\n` +
     confirmed.map((f, i) => `${i + 1}. [${f.lens}] ${f.where}: ${f.problem} → ${f.fix}`).join('\n') + `\n${RULES}`,
     { label: 'fix', phase: 'Fix' })
 }
 
-return { id, route, note: 'not verified until the user has seen the route on the phone (open Rowfly, iCloud Sync on, Map tile → Cameras → Scenic for the landmark shots)', confirmed, refuted: refuted.map(f => ({ lens: f.lens, where: f.where, problem: f.problem, why: f.verdict && f.verdict.reason })), notChecked, fixed }
+// One publish in total: after the build and the fixes, nothing was published before this point.
+let published = null
+if (args.request || fixed) {
+  phase('Publish')
+  published = await agent(
+    `Publish the scenic route ${route}, once. Run rowfly-route --validate ${route}, then rowfly-route --publish ${route}. If publish is refused because the phone changed the file since the last pull or publish: rowfly-route --pull ${id} (add --force only if it complains about local edits you mean to drop), redo the changes of this session on the pulled file, validate, publish again. ` +
+    `Return the report the rowfly:scenic-route skill asks for after a publish: the published path, id and name, the validate output, and what is not verified. ${RULES}`,
+    { label: 'publish', phase: 'Publish' })
+} else {
+  published = 'not published (review only)'
+}
+
+return { id, route, note: 'not verified until the user has seen the route on the phone (open Rowfly, iCloud Sync on, Map tile → Cameras → Scenic for the landmark shots)', confirmed, refuted: refuted.map(f => ({ lens: f.lens, where: f.where, problem: f.problem, why: f.verdict && f.verdict.reason })), notChecked, fixed, published }

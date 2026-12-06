@@ -43,7 +43,7 @@ For each building the table blames:
 - Set its height `h` to Apple's (from `building-truth.md`; Apple's height is unreliable at its 150 m cap and for bridge towers), or
 - drop the building when its footprint is on the water.
 
-RowflyStudio's inspector does either (open the route from the same iCloud folder; saving keeps the same file) (the Checks list the warnings from `boat-path.json`). In a session without the GUI there is no `rowfly-route` command for it: change only that entry's `h` in place in the file text (never re-dump the JSON), or remove the entry, then `rowfly-route --validate <file>` and `rowfly-route --publish <file>` (after `rowfly-route --pull <id>` if the phone changed the file). `<file>` is `build/routes/<id>.json`. After a change rerun steps 1 to 3 for the affected pieces: the indices move when a building is removed.
+RowflyStudio's inspector does either: open the work copy `build/routes/<id>.json` with File → Open, not the iCloud copy, so the publish checks still run (the Checks list the warnings from `boat-path.json`). In a session without the GUI there is no `rowfly-route` command for it: change only that entry's `h` in place in the file text (never re-dump the JSON), or remove the entry, then `rowfly-route --validate <file>`; publish once with the other checks done (SKILL.md "Check, then publish once"). `<file>` is `build/routes/<id>.json`. After a change rerun steps 1 to 3 for the affected pieces: the indices move when a building is removed.
 
 A `frontage` copy of a fixed building keeps its old height (it only matters for night lights; the check skips copies).
 

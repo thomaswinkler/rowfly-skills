@@ -7,12 +7,12 @@ description: Load official (cadastre, city 3D model, survey, nautical chart) map
 
 OpenStreetMap is the fallback only. The finders (`rowfly-route --buildings/--skyline/--frontage/--shore/--street-lamps`) read Overpass answers. `rowfly-region-data` writes a region's official features into those answers before the finders run. The app's own filters, simplification and size caps then apply unchanged.
 
-The tools come with RowflyStudio 1.1 or later (`brew install --cask thomaswinkler/rowflystudio/rowflystudio`, macOS 15+, Apple silicon). The Python tools run by name (no `python3` prefix). They write `build/` into the current folder (or `$ROWFLY_WORK`).
+The tools come with RowflyStudio 1.2 or later (`brew install --cask thomaswinkler/rowflystudio/rowflystudio`, macOS 15+, Apple silicon). The Python tools run by name (no `python3` prefix). They write `build/` into the current folder (or `$ROWFLY_WORK`).
 
 ## Step 0: check the tools
 
 Run `rowfly-doctor --for region-data`. It prints OK, FAIL, WARN and SKIP lines and exits 0 when everything required is ready.
-- `command not found` (for `rowfly-doctor` or `rowfly-route`): RowflyStudio is missing or older than 1.1. Tell the user to run `brew install --cask thomaswinkler/rowflystudio/rowflystudio`, or `brew upgrade --cask rowflystudio` if it is installed. Stop.
+- `command not found` (for `rowfly-doctor` or `rowfly-route`): RowflyStudio is missing or older than 1.2. Tell the user to run `brew install --cask thomaswinkler/rowflystudio/rowflystudio`, or `brew upgrade --cask rowflystudio` if it is installed. Stop.
 - A required FAIL line: show it, say what it asks for, and stop until the user has fixed it. WARN lines are worth mentioning but do not block.
 
 ## The tools

@@ -5,7 +5,7 @@ A Claude Code plugin marketplace with skills and agents for building scenic rowi
 ## Requirements
 
 - macOS 15 or later on Apple silicon.
-- RowflyStudio 1.1 or later (the skills use `rowfly-doctor` and `rowfly-boat-path`, which older versions lack):
+- RowflyStudio 1.2 or later (the skills use `rowfly-doctor`, `rowfly-boat-path` and the `--bridges` query flags, which older versions lack):
   `brew install --cask thomaswinkler/rowflystudio/rowflystudio`
   (tap: https://github.com/thomaswinkler/homebrew-rowflystudio). Update with `brew upgrade --cask rowflystudio`.
 - Claude Code.
@@ -35,6 +35,8 @@ Agents:
 | Agent | Use for |
 |---|---|
 | `route-looker` | Independent visual review of a route on rendered stills (line, decks, landmark pins, buildings, shore). |
+| `bridge-worker` | The bridge and deck step: surveyed clearances, deck fit, open flags, piers and spans, bridge stills; returns one row per bridge. |
+| `landmark-curator` | The landmark step: search, curation, heights, ids, anchoring on the line; returns a table. |
 | `region-de`, `region-uk`, `region-fr`, `region-nl`, `region-ch`, `region-us`, `region-au`, `region-jp` | Official map data for a route in that country, and extending that country's sources. |
 
 ## How a route reaches your iPhone
@@ -42,15 +44,15 @@ Agents:
 The skill builds your route as `build/routes/<id>.json` in a work folder of your choice, then `rowfly-route --publish` copies it into Rowfly's Routes folder in iCloud Drive. The iPhone picks the file up while Rowfly is open (iCloud Sync on: Settings → Apps → Rowfly) and lists it under My routes.
 
 - The id is lowercase letters, digits and single hyphens (e.g. `tokyo-sumida`) and is the file name. It is fixed forever.
-- To update a route, publish again under the same id: the phone replaces the route and keeps its progress. Start an update with `rowfly-route --pull <id>`, because the phone writes its own edits back into the file. A different id is a second route.
+- To update a route, publish again under the same id: the phone replaces the route and keeps its progress. Start an update with `rowfly-route --pull <id>`, because the phone writes its own edits back into the file. A new route is built completely in the work folder and published once, after the checks, because the phone fills in missing bridges, buildings, skyline and shore of any route itself and writes the file back. A different id is a second route.
 - Landmark shots and the scenic director show when the map tile uses Map tile → Cameras → Scenic.
-- RowflyStudio 1.1 lists the same folder, so you can open and edit the route there too.
+- RowflyStudio lists the same folder, so you can open and edit the route there too.
 
 ## Optional: the review workflow
 
-`plugins/rowfly/skills/scenic-route/workflow/scenic-route.js` runs the whole job with several agents: one builds, four review the line and shore, the bridges, the landmarks and the stills independently, a skeptic checks each finding, one fixes and publishes. It is not a program to start yourself: it runs in Claude Code's Workflow tool, and only when you ask for it ("run the scenic-route workflow for tokyo-sumida"). It needs:
+`plugins/rowfly/skills/scenic-route/workflow/scenic-route.js` runs the whole job with several agents: one builds, four review the line and shore, the bridges, the landmarks and the stills independently, a skeptic checks each finding, one fixes; the route is published once, at the end. It is not a program to start yourself: it runs in Claude Code's Workflow tool, and only when you ask for it ("run the scenic-route workflow for tokyo-sumida"). It needs:
 - Claude Code with workflows (not every installation has them; without, the skill alone does the same build without the independent reviews).
-- The same as the skill: RowflyStudio 1.1+, the hosts below, a GPU, and Rowfly's iCloud Drive folder.
+- The same as the skill: RowflyStudio 1.2+, the hosts below, a GPU, and Rowfly's iCloud Drive folder.
 - Many more tokens than the skill alone: about six agents plus one per finding. Builds and renders still run one at a time.
 
 ## What the tools contact

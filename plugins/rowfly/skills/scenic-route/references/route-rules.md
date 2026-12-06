@@ -1,6 +1,6 @@
 # Scenic route rules
 
-What a finished scenic route looks like (the file is `build/routes/<id>.json`, called `<file>` here). After a change to the file: validate, then `rowfly-route --publish <file>`. `rowfly-route --lint <file>` turns most of it into numbers.
+What a finished scenic route looks like (the file is `build/routes/<id>.json`, called `<file>` here). After changes to the file: validate; publish once, after the checks (`rowfly-route --publish <file>`). `rowfly-route --lint <file>` turns most of it into numbers.
 
 ## Ends
 
@@ -16,7 +16,7 @@ What a finished scenic route looks like (the file is `build/routes/<id>.json`, c
 - Narrow water (under about 80 m wide): the line stays mid-stream. `--lint` reports a line off the middle.
 - Wide water (over about 300 m): the line runs 80 to 150 m off the bank that has the sights (piers and moored ships: 40 m and more). It crosses over where the sights change sides, and passes under a bridge in the span nearest the sights.
 - Why: the director films a landmark only within 400 m of the line and stands its cameras 350 to 900 m away on the far side of the boat. A line down the middle of wide water gives small, distant shots.
-- Never move landmarks or bridges by hand after a line change: run `rowfly-route --import-line <file> <line.geojson>`. It re-anchors bridges (from their deck ends), re-measures deck angles only where the line moved, moves each deck's shadow, puts back skyline landmarks the edit dropped, and sets every landmark's `at` and `off` with the app's own maths.
+- Never move landmarks or bridges by hand after a line change: run `rowfly-route --import-line <file> <line.geojson>`. It re-anchors bridges (from their deck ends) that moved less than 20 m; a bridge whose crossing moved more is dropped with its height (read the "stale bridges" line, look it up again with `--bridges`, restore height and flags with `--set-bridge`; see bridges-decks.md item 1), re-measures deck angles only where the line moved, moves each deck's shadow, puts back skyline landmarks the edit dropped, and sets every landmark's `at` and `off` with the app's own maths.
 
 ## Bridges
 
