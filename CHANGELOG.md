@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Overpass busy: a missing buildings, skyline, frontage or lamps part no longer stops a new route; it is published without the part, and "Fill in missing parts later" (pull, `--fill`, publish) completes it.
+- One-run fill: `rowfly-route --fill <file> --quiet` fills shore, buildings, skyline, frontage and street lamps in one step (Overpass answers with mirrors, official data of the region, the finders). The scenic-route skill's steps 4 to 6 became one step 4; the later steps are renumbered (landmarks 5, decks 6, check 7, riverside cards 8). The per-finder commands stay as the fallback for a failed part.
+- `rowfly-prefill --fetch` also tries the mirrors overpass.private.coffee and overpass.kumi.systems.
+- The country agents and the region-data skill point at `--fill`.
+- Your own regions: files in `~/Library/Application Support/RowflyStudio/Regions/` (or `$ROWFLY_REGIONS`) add to the app's registry without an app update (checked first; the same id replaces the app's region), and the new layer kind `file` loads a local GeoJSON, e.g. converted from a GeoPackage. The region-data skill and the country agents no longer tell you to copy the whole registry.
+- Agent `region-scout`: finds and registers official map data for a place no region covers. The scenic-route skill checks `rowfly-region-data --covers <file>` before `--fill` and hands such a place to the scout.
+- Ends and decks: `rowfly-route --print-ends-query <file>` and `--lint <file> --ends <answer>` warn about a bridge deck within 150 m of the start or end that the line does not cross (the stored bridges are only the crossed ones). The scenic-route skill runs it in step 2 and step 7 and never explains such a warning away: the end moves.
+- Needs RowflyStudio 1.3 or later.
+
 ## 0.3.0
 
 - Publish once: a new route is built completely in the work folder and published after the checks; an update is pulled, changed, checked and published at the end of the session. No publish after every step (the phone fills in bridges, buildings, skyline and shore itself and writes the file back, so mid-build publishes were refused). The review workflow publishes only at its end.

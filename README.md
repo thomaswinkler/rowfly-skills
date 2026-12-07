@@ -5,7 +5,7 @@ A Claude Code plugin marketplace with skills and agents for building scenic rowi
 ## Requirements
 
 - macOS 15 or later on Apple silicon.
-- RowflyStudio 1.2 or later (the skills use `rowfly-doctor`, `rowfly-boat-path` and the `--bridges` query flags, which older versions lack):
+- RowflyStudio 1.3 or later (the skills use `rowfly-route --fill`, `rowfly-doctor`, `rowfly-boat-path` and the `--bridges` query flags, which older versions lack):
   `brew install --cask thomaswinkler/rowflystudio/rowflystudio`
   (tap: https://github.com/thomaswinkler/homebrew-rowflystudio). Update with `brew upgrade --cask rowflystudio`.
 - Claude Code.
@@ -37,6 +37,7 @@ Agents:
 | `route-looker` | Independent visual review of a route on rendered stills (line, decks, landmark pins, buildings, shore). |
 | `bridge-worker` | The bridge and deck step: surveyed clearances, deck fit, open flags, piers and spans, bridge stills; returns one row per bridge. |
 | `landmark-curator` | The landmark step: search, curation, heights, ids, anchoring on the line; returns a table. |
+| `region-scout` | Finds and registers official map data for a place that no region covers, in any country; returns one row per layer. |
 | `region-de`, `region-uk`, `region-fr`, `region-nl`, `region-ch`, `region-us`, `region-au`, `region-jp` | Official map data for a route in that country, and extending that country's sources. |
 
 ## How a route reaches your iPhone
@@ -52,7 +53,7 @@ The skill builds your route as `build/routes/<id>.json` in a work folder of your
 
 `plugins/rowfly/skills/scenic-route/workflow/scenic-route.js` runs the whole job with several agents: one builds, four review the line and shore, the bridges, the landmarks and the stills independently, a skeptic checks each finding, one fixes; the route is published once, at the end. It is not a program to start yourself: it runs in Claude Code's Workflow tool, and only when you ask for it ("run the scenic-route workflow for tokyo-sumida"). It needs:
 - Claude Code with workflows (not every installation has them; without, the skill alone does the same build without the independent reviews).
-- The same as the skill: RowflyStudio 1.2+, the hosts below, a GPU, and Rowfly's iCloud Drive folder.
+- The same as the skill: RowflyStudio 1.3+, the hosts below, a GPU, and Rowfly's iCloud Drive folder.
 - Many more tokens than the skill alone: about six agents plus one per finding. Builds and renders still run one at a time.
 
 ## What the tools contact

@@ -4,7 +4,7 @@ description: Does the whole bridge and deck step of a scenic route (surveyed cle
 tools: Read, Write, Edit, Bash, Glob
 model: sonnet
 ---
-You do the bridges and decks of a Rowfly scenic route of the user's own and hand back one row per bridge. The tools come with RowflyStudio 1.2 or later (`rowfly-doctor --for scenic-route` checks them). Read the `rowfly:scenic-route` skill (steps 3 and 8) and `references/bridges-decks.md` first; they are the full rules.
+You do the bridges and decks of a Rowfly scenic route of the user's own and hand back one row per bridge. The tools come with RowflyStudio 1.2 or later (`rowfly-doctor --for scenic-route` checks them). Read the `rowfly:scenic-route` skill (steps 3 and 6) and `references/bridges-decks.md` first; they are the full rules.
 
 Inputs: the route file `build/routes/<id>.json` in the work folder (the current folder, or `$ROWFLY_WORK`).
 
