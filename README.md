@@ -5,9 +5,10 @@ A Claude Code plugin marketplace with skills and agents for building scenic rowi
 ## Requirements
 
 - macOS 15 or later on Apple silicon.
-- RowflyStudio 1.3 or later (the skills use `rowfly-route --fill`, `rowfly-doctor`, `rowfly-boat-path` and the `--bridges` query flags, which older versions lack):
+- RowflyStudio 1.5 or later (the skills use `rowfly-route --fill … --km`, `--extend`, `--answer`, `--update-osm`, `--fetch-query`, `--lint --ends fetch`, `--answer ends|clearance|spans|waterway`, `rowfly-doctor`, `rowfly-boat-path` and the `--bridges` query flags, which older versions lack):
   `brew install --cask thomaswinkler/rowflystudio/rowflystudio`
   (tap: https://github.com/thomaswinkler/homebrew-rowflystudio). Update with `brew upgrade --cask rowflystudio`.
+- osmium: it comes with the cask (`osmium-tool`). The tools read OpenStreetMap data from a local store on your Mac, which osmium fills from Geofabrik's extract of the region.
 - Claude Code.
 
 Every skill starts with `rowfly-doctor`, which checks the tools and the network and says what is missing.
@@ -53,14 +54,15 @@ The skill builds your route as `build/routes/<id>.json` in a work folder of your
 
 `plugins/rowfly/skills/scenic-route/workflow/scenic-route.js` runs the whole job with several agents: one builds, four review the line and shore, the bridges, the landmarks and the stills independently, a skeptic checks each finding, one fixes; the route is published once, at the end. It is not a program to start yourself: it runs in Claude Code's Workflow tool, and only when you ask for it ("run the scenic-route workflow for tokyo-sumida"). It needs:
 - Claude Code with workflows (not every installation has them; without, the skill alone does the same build without the independent reviews).
-- The same as the skill: RowflyStudio 1.3+, the hosts below, a GPU, and Rowfly's iCloud Drive folder.
+- The same as the skill: RowflyStudio 1.5+, the hosts below, a GPU, and Rowfly's iCloud Drive folder.
 - Many more tokens than the skill alone: about six agents plus one per finding. Builds and renders still run one at a time.
 
 ## What the tools contact
 
 The tools fetch map data over the network from:
 
-- The Overpass API (OpenStreetMap): `overpass-api.de`, with the mirrors `overpass.private.coffee` and `overpass.kumi.systems` as fallbacks.
+- `download.geofabrik.de` for OpenStreetMap data: the first time you build in a region, the tools download that region's extract once (Berlin is about 100 MB; a whole country can be gigabytes) into `~/Library/Caches/Rowfly/osm` and keep it. Nothing is refreshed by itself; `rowfly-route --update-osm` refreshes it when you ask (it downloads only when the file changed).
+- The Overpass API (OpenStreetMap), only as the fallback when the local data cannot answer (osmium missing, a download failing): `overpass-api.de`, with the mirror `overpass.private.coffee`.
 - `www.wikidata.org` for landmark facts.
 - Apple Maps and Look Around, through the Mac's MapKit. Apple rate-limits Look Around after about 200 requests per hour.
 - The official data hosts listed in the region registry: `api.3dbag.nl`, `api.pdok.nl`, `api.plateauview.mlit.go.jp`, `data.geo.admin.ch`, `data.geopf.fr`, `encdirect.noaa.gov`, `gdi.berlin.de`, `portal.spatial.nsw.gov.au`, `services.arcgis.com`.

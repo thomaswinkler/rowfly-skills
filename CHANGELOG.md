@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.0
+
+- Local OpenStreetMap data: the tools read OpenStreetMap from a store on your Mac (`~/Library/Caches/Rowfly/osm`, shared by all work folders) instead of asking the Overpass servers first. osmium is required and comes with the cask.
+- Downloads: the first run in a region downloads that region's extract once from `download.geofabrik.de` (the log names the size first; Berlin is about 100 MB) and keeps it. Later routes, `--km` refreshes and `--extend` there do not download again. The skills tell the user before a first run in a new region.
+- Refresh on request only: `rowfly-route --update-osm [<region>] [<route file>]` compares the server's checksum and downloads only when the file changed. Nothing is refreshed by itself; the log prints the data date (`OSM data: berlin 2026-12-07`) and says when it is over 6 months old.
+- Overpass is the fallback only (osmium missing, a download failing, a place no region covers): two servers, `overpass-api.de` and `overpass.private.coffee`. `rowfly-route --no-osm-store` makes them answer alone.
+- `rowfly-prefill` is gone: `rowfly-route --fetch-query <query file> <answer file>` sends one query file to the servers. The by-hand steps (`--answer`, `--print-…-query`, `--overpass`) are unchanged.
+- `rowfly-doctor` checks osmium and the store's folder.
+- Bridges and their outlines: `rowfly-route --bridges <file>` and `--bridge-types <file>` read the local data; the `--print-…-query`, `--fetch-query`, `--overpass` path is only for when they fail.
+- The four lookups that went to Overpass only read the local data too: step 1's waterway (`rowfly-route --answer waterway --name <Name> --box s,w,n,e --out a.json`, then `rowfly-waterway-line`), the ends check (`rowfly-route --lint <file> --ends fetch`, or `--answer ends`), clearances (`rowfly-route --answer clearance <file> --out a.json`, then `rowfly-bridge-clearance --overpass`) and piers and spans (`--answer spans`, then `rowfly-bridge-spans --overpass`). `--print-query`, `--print-ends-query` and `--fetch-query` stay as the by-hand fallback.
+- Fresh data after an OpenStreetMap fix: `--update-osm`, then `--fill --refresh <parts> --km A-B`. `--refetch` and `--max-age` apply only to answers from the Overpass servers.
+- A refreshed shore keeps the reach it was made with (`shoreReach` in the file); `--fill … --refresh shore --reach M` sets another.
+- Needs RowflyStudio 1.5 or later.
+
+## 0.5.0
+
+- Partial updates: after a line edit (`--import-line`, `--trim`, `--extend`) read `changed km` and run the `refresh:` and `bridges:` lines it prints (`rowfly-route --fill <file> --refresh <parts> --km A-B`, `rowfly-route --bridges <file> --km A-B`) instead of refreshing every part. Km ranges come only from the output of the last line edit. The finders `--buildings`, `--skyline`, `--frontage`, `--street-lamps`, `--bridges` and `--shore` take `--km A-B[,C-D]` too; what a stretch run replaces is listed in `build/fill/<id>/<part>.removed.json`.
+- Less downloading: the OpenStreetMap data is cached per map cell, so `--refresh` fetches only the cells it has not seen. `--refetch` and `--max-age DAYS` pull new data (also after fixing OpenStreetMap: `--refetch --km` over that stretch); a failed fetch keeps what arrived. `--osm-extract FILE` answers from a local extract.
+- Extend a route: new section in the scenic-route skill; `rowfly-route --extend <file> --end|--start LAT,LON [--line GEOJSON] [--title]` follows the water to a new end or start and looks up the bridges of the new stretch only.
+- A dropped bridge is looked up again with `rowfly-route --bridges <file> --km A-B`; the heights of the other bridges stay.
+- Boat check: never refresh the buildings over a stretch that has a boat-check fix; elsewhere a `--km` refresh is fine, then rerun the boat check for that stretch.
+- By hand, shore, lamps, buildings, skyline and frontage: `rowfly-route --answer <layer> <file> --out a.osm.json`, `rowfly-region-data <file> --layer buildings|water|lamps --answer a.osm.json --out a.json`, then the finder with `--overpass a.json`. The old `rowfly-region-data <file>` overlay mode is gone. `rowfly-prefill --fetch` stays for bridges, ends and outlines. The country agents, the region-scout and the region-data skill follow.
+- RowflyStudio's stale badges show km ranges: "Re-run here" and Map → Find Again in Selection rerun a finder over a stretch (OpenStreetMap data only).
+- Needs RowflyStudio 1.4 or later.
+
 ## 0.4.0
 
 - Overpass busy: a missing buildings, skyline, frontage or lamps part no longer stops a new route; it is published without the part, and "Fill in missing parts later" (pull, `--fill`, publish) completes it.

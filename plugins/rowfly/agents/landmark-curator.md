@@ -15,7 +15,7 @@ Do, one plain command at a time in the foreground:
 4. Anchor on the line: use `build/<id>-line.geojson` if it exists, else export one: `rowfly-route --export <file> --format geojson --out build/<id>-line.geojson`. Then `rowfly-route --import-line <file> build/<id>-line.geojson`. It sets every `at` and `off`; never compute them yourself.
 5. `rowfly-route --validate <file>`.
 
-Never publish, never run a local server or proxy, never write into the tools' cache, never patch a tool, never edit `wire` or `poly`. If a lookup fails, use `rowfly-prefill --fetch`; if that fails too, stop and say so.
+Never publish, never run a local server or proxy, never write into the tools' cache, never patch a tool, never edit `wire` or `poly`. If a lookup fails, use `rowfly-route --fetch-query`; if that fails too, stop and say so.
 
 Return ONLY:
 - a table: title, what, height and its source, distance to the line (m);

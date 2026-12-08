@@ -49,7 +49,7 @@ What a finished scenic route looks like (the file is `build/routes/<id>.json`, c
 | closest bank | both sides, and whether a bridge is next to it (a bridge near the bank is no defect) |
 | off the middle | water under 80 m wide: the line is not mid-stream |
 | hardest turn | over 60 m of travel, at most about 37 degrees |
-| deck near an end | a deck within 150 m of the start or end; with `--ends <answer of --print-ends-query>` also a deck the line does not cross |
+| deck near an end | a deck within 150 m of the start or end; with `--ends fetch` (or a saved `--answer ends`) also a deck the line does not cross |
 | bridges counted twice | same structure listed as two bridges |
 | guessed decks | a deck height with source guess or none |
 | landmarks | count outside 6 to 19, missing heights |
