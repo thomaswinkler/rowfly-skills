@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+
+- Bridges are decks: a bridge is stored as what it is in the world (`bridgeDecks`: two ends, width, height, crown, structure, piers), and where the line crosses it is worked out. The old bridge keys are still written for older TVs; `bridgeOpen` is derived from the piers and not set any more (`--set-bridge ... ,open` and `,closed` are ignored).
+- Older files: `rowfly-route --migrate-bridges <file>` writes the decks; its `!` lines name decks to look at.
+- Side bridges: `rowfly-route --bridges` also keeps decks the line does not cross (within 600 m, over water); `--no-sides` leaves them out. `--lint` and the ends check count them: a deck within 150 m of an end still means the end moves.
+- Deck numbers: `--set-bridge <file> --decks "N=H"` counts decks of `bridgeDecks` (`BN=H` counts crossings). New: `--set-bridge <file> --deck N` with `--deck-structure` (`--deck-type` is the same), `--deck-ends`, `--deck-width`, `--deck-name`, `--deck-crown`, `--pier at,length[,width[,top]]`, `--clear-piers`. A chain bridge is `suspension`.
+- Piers: `rowfly-bridge-spans <file> --overpass a.json --write-piers <file>` puts the found piers into the decks, and the span check reads them first. The line goes through spans, around the piers.
+- Line edits no longer re-anchor or drop bridges in a file with decks: read `bridge N no longer crossed` and `km A-B is new water` (then `rowfly-route --bridges <file> --km A-B`). The "note heights and open flags, restore them after a dropped bridge" steps are gone.
+- The TV no longer fits decks to the picture; `rowfly-route --fit-decks` (Mac fit to imagery) stays.
+- The agent `bridge-worker` returns one row per deck.
+- Needs RowflyStudio 1.6 or later.
+
 ## 0.6.0
 
 - Local OpenStreetMap data: the tools read OpenStreetMap from a store on your Mac (`~/Library/Caches/Rowfly/osm`, shared by all work folders) instead of asking the Overpass servers first. osmium is required and comes with the cask.

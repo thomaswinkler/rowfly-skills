@@ -39,10 +39,11 @@ Dates are seconds since 2001-01-01 00:00 UTC (Swift's reference date; a JSON num
 | `water`, `from`, `to` | string | Names |
 | `len` | number | Meters, a sanity check (the app recomputes it from `poly`) |
 | `poly` | string | The line as an encoded polyline at 1e-5 degrees (the usual Google algorithm, precision 5). A minimal file may hold two points; `--import-line` replaces it |
-| `bridges` | `[[at, length]]` | Per bridge, in route order: meters along the line at the middle of the deck, meters of line under the deck |
+| `bridgeDecks` | `[deck]` | The bridges as they stand in the world (RowflyStudio 1.6 and later; below). The line's crossings are worked out from them; a deck the line does not cross is a side bridge |
+| `bridges` | `[[at, length]]` | Legacy keys, written from the decks for older TVs (the crossings only): per bridge, in route order: meters along the line at the middle of the deck, meters of line under the deck |
 | `bridgeHeights` | `[number]` | Meters from the water to the deck's underside, one per bridge, 0 unknown |
 | `bridgeSources` | `[string]` | One of `guess`, `osm`, `fit`, `hand`, `survey`, or `""` |
-| `bridgeOpen` | `[bool]` | Open air under the deck down to the water |
+| `bridgeOpen` | `[bool]` | Open air under the deck down to the water; derived from the piers, do not set it |
 | `bridgeAngles` | `[number]` | Degrees clockwise from the route's direction, in (0, 180); 90 square across |
 | `bridgeEnds` | `[[lat1, lon1, lat2, lon2]]` | The whole deck's centre line at 1e-5, or `[]` |
 | `bridgeStructures` | `[string]` | `suspension`, `cantilever`, `arch`, `beam`, ..., or `""` |
@@ -53,7 +54,27 @@ Dates are seconds since 2001-01-01 00:00 UTC (Swift's reference date; a JSON num
 | `lampK` | number | The route's default lamp colour in kelvin |
 | `lights` | array | Hand-made floodlit targets (RowflyStudio edits them) |
 
-All wire arrays that run per bridge have one entry per bridge, in the order of `bridges`.
+All wire arrays that run per bridge have one entry per bridge, in the order of `bridges`. A reader with `bridgeDecks` ignores the legacy keys and works the crossings out itself; edit decks with `rowfly-route --set-bridge`, never by hand in the file.
+
+### `bridgeDecks` entry
+
+| Key | Type | Meaning |
+|---|---|---|
+| `ends` | `[lat1, lon1, lat2, lon2]` | The deck's centre line, abutment to abutment, at 1e-6 degrees |
+| `width` | number | Meters, square to the axis |
+| `height` | number | Meters from the water to the underside at the ends; absent: 6 (a guess) |
+| `crown` | number | Underside in the middle; absent: flat |
+| `thickness` | number | Absent: 1.5 |
+| `type` | string | `beam`, `arch`, `throughArch`, `suspension`, `cableStayed`, `truss`, `movable`, `viaduct`, `footbridge` |
+| `structure`, `name` | string | OpenStreetMap's own bridge word; the deck's name |
+| `piers` | `[{at, length, width?, top?}]` | `at` and `length` in meters along the axis from the first end; `width` across (absent: deck width + 2); `top` meters above the water (above the underside: a tower) |
+| `approaches` | `[number]` | Ramp length beyond each end |
+| `shadow` | `[lat, lon]` | Middle of the deck's shadow on the water |
+| `source` | string | `guess`, `osm`, `fit`, `hand`, `survey` |
+| `hand` | `[string]` | Fields set by hand, kept by a new lookup |
+| `added`, `guessedEnds` | bool | Drawn or added by hand; ends made from an old crossing, not measured |
+
+Absent fields mean none, false or empty.
 
 ## Landmark entry
 

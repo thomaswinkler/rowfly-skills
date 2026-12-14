@@ -16,12 +16,13 @@ What a finished scenic route looks like (the file is `build/routes/<id>.json`, c
 - Narrow water (under about 80 m wide): the line stays mid-stream. `--lint` reports a line off the middle.
 - Wide water (over about 300 m): the line runs 80 to 150 m off the bank that has the sights (piers and moored ships: 40 m and more). It crosses over where the sights change sides, and passes under a bridge in the span nearest the sights.
 - Why: the director films a landmark only within 400 m of the line and stands its cameras 350 to 900 m away on the far side of the boat. A line down the middle of wide water gives small, distant shots.
-- Never move landmarks or bridges by hand after a line change: run `rowfly-route --import-line <file> <line.geojson>`. It re-anchors bridges (by their position along the line) that moved less than 20 m; a bridge whose crossing moved more is dropped with its height (read the "stale bridges" line, look it up again with `--bridges`, restore height and flags with `--set-bridge`; see bridges-decks.md item 1), re-measures deck angles only where the line moved, moves each deck's shadow, puts back skyline landmarks the edit dropped, and sets every landmark's `at` and `off` with the app's own maths.
+- Never move landmarks or bridges by hand after a line change: run `rowfly-route --import-line <file> <line.geojson>`. The bridge decks stay where they are in the world and the crossings are worked out again (read `bridge N no longer crossed` and the `bridges:` line for new water; see bridges-decks.md); it re-measures only where the line moved, moves each deck's shadow, puts back skyline landmarks the edit dropped, and sets every landmark's `at` and `off` with the app's own maths.
 
 ## Bridges
 
-- Every bridge the line passes under is in `bridges` once, in route order, with one deck height, an angle and a `bridgeOpen` flag.
-- `bridgeOpen` is true for every bridge with water under the deck (all river bridges).
+- Every bridge near the line is a deck in `bridgeDecks`: ends, width, one height, a type, piers. The ones the line passes under give its crossings (`bridges`, in route order); the others are side bridges.
+- Open water under a deck follows from its piers; there is no open flag. The line passes under a deck through a span, not at a pier: `rowfly-bridge-spans` checks it.
+- A chain bridge is a suspension bridge: type it by hand when OpenStreetMap does not.
 - Two bridges a few metres apart with the same outline length are one OSM structure counted twice: keep one.
 - Details: bridges-decks.md.
 
@@ -49,7 +50,7 @@ What a finished scenic route looks like (the file is `build/routes/<id>.json`, c
 | closest bank | both sides, and whether a bridge is next to it (a bridge near the bank is no defect) |
 | off the middle | water under 80 m wide: the line is not mid-stream |
 | hardest turn | over 60 m of travel, at most about 37 degrees |
-| deck near an end | a deck within 150 m of the start or end; with `--ends fetch` (or a saved `--answer ends`) also a deck the line does not cross |
+| deck near an end | a deck within 150 m of the start or end, side bridges included; with `--ends fetch` (or a saved `--answer ends`) also decks the file does not hold |
 | bridges counted twice | same structure listed as two bridges |
 | guessed decks | a deck height with source guess or none |
 | landmarks | count outside 6 to 19, missing heights |
