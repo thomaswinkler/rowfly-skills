@@ -29,6 +29,7 @@ Skills:
 | Skill | Use for |
 |---|---|
 | `rowfly:scenic-route` | Building or updating a scenic route of your own and putting it on your iPhone: line, shore, bridges and decks, buildings, skyline, frontage, street lamps, curated landmarks. Its `references/` hold the route rules, the saved-route format, bridge and deck rules, the building and boat-path check and the riverside cards. |
+| `rowfly:route-audit` | Auditing a route file for what breaks the TV's water mask (shore, decks, in-water piers and landing stages, buildings over water, tree prisms, lane objects) and fixing the safe cases on a copy; frame checks with `rowfly-boat-path`. Needs the RowflyStudio release that has `rowfly-route --audit`. |
 | `rowfly:region-data` | Official buildings, water, lamps and deck clearances per region instead of OpenStreetMap; checking and extending a region's sources. |
 
 Agents:

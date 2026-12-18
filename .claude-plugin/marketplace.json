@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Skills and agents for building Rowfly scenic rowing routes with the RowflyStudio command line tools.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "plugins": [
     {
       "name": "rowfly",
       "source": "./plugins/rowfly",
-      "description": "Build and check Rowfly scenic routes (rowfly:scenic-route), load official map data (rowfly:region-data), and review routes on rendered stills. Needs RowflyStudio 1.6 or later.",
-      "version": "0.7.0",
+      "description": "Build and check Rowfly scenic routes (rowfly:scenic-route), load official map data (rowfly:region-data), audit routes for the water mask (rowfly:route-audit), and review routes on rendered stills. Needs RowflyStudio 1.6 or later.",
+      "version": "0.8.0",
       "author": { "name": "Thomas Winkler" },
       "homepage": "https://github.com/thomaswinkler/rowfly-skills",
       "license": "MIT",

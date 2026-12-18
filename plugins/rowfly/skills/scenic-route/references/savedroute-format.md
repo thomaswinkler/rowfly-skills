@@ -43,7 +43,7 @@ Dates are seconds since 2001-01-01 00:00 UTC (Swift's reference date; a JSON num
 | `bridges` | `[[at, length]]` | Legacy keys, written from the decks for older TVs (the crossings only): per bridge, in route order: meters along the line at the middle of the deck, meters of line under the deck |
 | `bridgeHeights` | `[number]` | Meters from the water to the deck's underside, one per bridge, 0 unknown |
 | `bridgeSources` | `[string]` | One of `guess`, `osm`, `fit`, `hand`, `survey`, or `""` |
-| `bridgeOpen` | `[bool]` | Open air under the deck down to the water; derived from the piers, do not set it |
+| `bridgeOpen` | `[bool]` | Written as all true for older TVs; every deck is open underneath. Do not set it |
 | `bridgeAngles` | `[number]` | Degrees clockwise from the route's direction, in (0, 180); 90 square across |
 | `bridgeEnds` | `[[lat1, lon1, lat2, lon2]]` | The whole deck's centre line at 1e-5, or `[]` |
 | `bridgeStructures` | `[string]` | `suspension`, `cantilever`, `arch`, `beam`, ..., or `""` |

@@ -1,8 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+- New skill `rowfly:route-audit`: `rowfly-route --audit <file>` lists what breaks the TV's water mask (shore, decks, in-water piers and landing stages, buildings over water, tree prisms, lane objects); `rowfly-route --fix <file> --only <classes>` makes the safe fixes as a dry run, then `--out <copy>`, and `--write` only on files the user did not edit in RowflyStudio.
+- `rowfly:scenic-route` ends with `rowfly-route --audit <file>` and no `error` lines.
+- `bridgeOpen` is written as all true for older TVs: every deck is open underneath, only its piers are solid. Do not set it.
+- Needs RowflyStudio 1.6 (build 1.6-2612181842 or later for `--audit`; an older build answers unknown option: `brew upgrade --cask rowflystudio`).
+
 ## 0.7.0
 
-- Bridges are decks: a bridge is stored as what it is in the world (`bridgeDecks`: two ends, width, height, crown, structure, piers), and where the line crosses it is worked out. The old bridge keys are still written for older TVs; `bridgeOpen` is derived from the piers and not set any more (`--set-bridge ... ,open` and `,closed` are ignored).
+- Bridges are decks: a bridge is stored as what it is in the world (`bridgeDecks`: two ends, width, height, crown, structure, piers), and where the line crosses it is worked out. The old bridge keys are still written for older TVs; `bridgeOpen` is written as all true for older TVs: every deck is open underneath, only its piers are solid (`--set-bridge ... ,open` and `,closed` are ignored).
 - Older files: `rowfly-route --migrate-bridges <file>` writes the decks; its `!` lines name decks to look at.
 - Side bridges: `rowfly-route --bridges` also keeps decks the line does not cross (within 600 m, over water); `--no-sides` leaves them out. `--lint` and the ends check count them: a deck within 150 m of an end still means the end moves.
 - Deck numbers: `--set-bridge <file> --decks "N=H"` counts decks of `bridgeDecks` (`BN=H` counts crossings). New: `--set-bridge <file> --deck N` with `--deck-structure` (`--deck-type` is the same), `--deck-ends`, `--deck-width`, `--deck-name`, `--deck-crown`, `--pier at,length[,width[,top]]`, `--clear-piers`. A chain bridge is `suspension`.
